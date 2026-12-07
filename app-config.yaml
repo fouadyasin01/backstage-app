@@ -189,6 +189,10 @@ catalog:
     # Local example data, file locations are relative to the backend process, typically `packages/backend`
     - type: file
       target: ../../examples/entities.yaml
+    # My own platform repo. A local file for now; becomes a GitHub URL once the GitHub
+    # integration token exists.
+    - type: file
+      target: /home/fouad_yasin/agentic-idp-platform/catalog-info.yaml
 
     # Local example template
     - type: file
