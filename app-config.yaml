@@ -37,6 +37,9 @@ app:
             - url: https://github.com/backstage/backstage/issues/new/choose
               label: Submit New Issue
               icon: github
+    # Disabled: this widget fetches from a third-party joke API in the browser, which
+    # fails when that API is unreachable and shows the dev error overlay.
+    - home-page-widget:home/random-joke: false
     - home-page-widget:home/world-clock:
         config:
           clockConfigs:
@@ -65,11 +68,6 @@ app:
               height: 11
             - component: HomePageStarredEntities
               column: 4
-              row: 2
-              width: 4
-              height: 4
-            - component: HomePageRandomJoke
-              column: 8
               row: 2
               width: 4
               height: 4
