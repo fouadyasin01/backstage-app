@@ -193,6 +193,11 @@ catalog:
     # integration token exists.
     - type: file
       target: /home/fouad_yasin/agentic-idp-platform/catalog-info.yaml
+    # My own template: the Create button's "Simple Web App" recipe.
+    - type: file
+      target: ../../templates/simple-web-app/template.yaml
+      rules:
+        - allow: [Template]
 
     # Local example template
     - type: file

@@ -1,0 +1,76 @@
+# A Backstage software template: the "Create" button's recipe.
+# parameters = the form the developer fills in. steps = what the scaffolder does with it.
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: simple-web-app
+  title: Simple Web App
+  description: Creates a repo with a tiny web app, Kubernetes manifests and a catalog entry.
+spec:
+  owner: group:default/guests
+  type: service
+
+  # 1. THE FORM. Backstage draws this from the schema below.
+  parameters:
+    - title: About the app
+      required: [name]
+      properties:
+        name:
+          title: Name
+          type: string
+          description: Lowercase letters, numbers and dashes.
+          ui:field: EntityNamePicker
+          ui:autofocus: true
+        description:
+          title: Description
+          type: string
+          default: A simple web app created from a Backstage template.
+    - title: Where should the repo go?
+      required: [repoUrl]
+      properties:
+        repoUrl:
+          title: Repository location
+          type: string
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts:
+              - github.com
+
+  # 2. THE STEPS. Run in order by the scaffolder backend.
+  steps:
+    # Copy the skeleton into a temporary folder and fill in the ${{ values.* }} placeholders.
+    - id: fetch
+      name: Fetch skeleton
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          name: ${{ parameters.name }}
+          description: ${{ parameters.description }}
+
+    # Create the repo on GitHub and push the folder. This is the step that needs the token.
+    - id: publish
+      name: Publish to GitHub
+      action: publish:github
+      input:
+        repoUrl: ${{ parameters.repoUrl }}
+        description: ${{ parameters.description }}
+        defaultBranch: main
+        repoVisibility: private
+
+    # Tell the catalog to read the new repo's catalog-info.yaml.
+    - id: register
+      name: Register in the catalog
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps['publish'].output.repoContentsUrl }}
+        catalogInfoPath: /catalog-info.yaml
+
+  # 3. WHAT THE DEVELOPER SEES WHEN IT FINISHES.
+  output:
+    links:
+      - title: Open the repository
+        url: ${{ steps['publish'].output.remoteUrl }}
+      - title: Open in the catalog
+        icon: catalog
+        entityRef: ${{ steps['register'].output.entityRef }}
