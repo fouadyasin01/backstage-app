@@ -25,16 +25,6 @@ spec:
           title: Description
           type: string
           default: A simple web app created from a Backstage template.
-    - title: Where should the repo go?
-      required: [repoUrl]
-      properties:
-        repoUrl:
-          title: Repository location
-          type: string
-          ui:field: RepoUrlPicker
-          ui:options:
-            allowedHosts:
-              - github.com
 
   # 2. THE STEPS. Run in order by the scaffolder backend.
   steps:
@@ -48,15 +38,18 @@ spec:
           name: ${{ parameters.name }}
           description: ${{ parameters.description }}
 
-    # Create the repo on GitHub and push the folder. This is the step that needs the token.
+    # Create the repo and push the folder. This is the step that needs the token.
+    # The repo is always fou-platform/<name>: the ArgoCD ApplicationSet scans that org, and it
+    # names each Application after the repo, so the repo name must equal the service name for the
+    # Backstage ArgoCD tab to find it. Public, so ArgoCD can clone it without a credential.
     - id: publish
       name: Publish to GitHub
       action: publish:github
       input:
-        repoUrl: ${{ parameters.repoUrl }}
+        repoUrl: github.com?owner=fou-platform&repo=${{ parameters.name }}
         description: ${{ parameters.description }}
         defaultBranch: main
-        repoVisibility: private
+        repoVisibility: public
 
     # Tell the catalog to read the new repo's catalog-info.yaml.
     - id: register

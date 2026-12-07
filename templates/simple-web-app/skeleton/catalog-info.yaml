@@ -3,6 +3,10 @@ kind: Component
 metadata:
   name: ${{ values.name }}
   description: ${{ values.description }}
+  annotations:
+    # The ApplicationSet names the Application after the repo, which equals this name.
+    argocd/app-name: ${{ values.name }}
+    github.com/project-slug: fou-platform/${{ values.name }}
 spec:
   type: service
   lifecycle: experimental
