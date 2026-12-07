@@ -34,6 +34,10 @@ spec:
       action: fetch:template
       input:
         url: ./skeleton
+        # GitHub Actions uses the same ${{ }} syntax as this template engine. Copy the workflow
+        # as-is so Backstage does not try to fill in GitHub's own variables.
+        copyWithoutRender:
+          - .github/workflows/*
         values:
           name: ${{ parameters.name }}
           description: ${{ parameters.description }}
